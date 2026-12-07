@@ -1124,7 +1124,7 @@ function ImageSplitMergeContent({ ctx, React }) {
             h("div", { style: labelStyle }, "图片来源（自动适配普通图片 / 豆包生图 / 批量生成节点）"),
             h("input", { ref: fileInputRef, type: "file", accept: "image/*", style: { display: "none" }, onChange: handleFile }),
             h("div", { style: { display: "flex", gap: 6, alignItems: "center" } },
-                h("button", { type: "button", style: buttonStyle, onClick: () => fileInputRef.current?.click() }, "导入图片"),
+                h("button", {"data-action":"import-images","data-clickable":"1", type: "button", style: buttonStyle, onClick: () => fileInputRef.current?.click() }, "导入图片"),
                 resolvedSrc ? h("span", { style: { fontSize: 11, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, `${imageName || "已加载"} ${imgMeta.width}×${imgMeta.height}`) : h("span", { style: { fontSize: 11, color: muted } }, "也可连接上游图片节点"),
             ),
             diagnosticsUI,
@@ -1145,14 +1145,14 @@ function ImageSplitMergeContent({ ctx, React }) {
                         : h("option", { value: "" }, "（暂无图片，请先连接上游或导入）"),
             ),
             h("div", { style: { display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" } },
-                h("button", { type: "button", style: primaryStyle, onClick: () => setEditorOpen(true), disabled: !annotSource?.resolvedSrc }, "打开标注编辑器"),
+                h("button", {"data-action":"open-annotate","data-clickable":"1", type: "button", style: primaryStyle, onClick: () => setEditorOpen(true), disabled: !annotSource?.resolvedSrc }, "打开标注编辑器"),
                 h("span", { style: { fontSize: 11, color: muted, alignSelf: "center" } }, `${strokes.length} 笔 · ${labels.length} 处文字`),
                 (strokes.length || labels.length) ? smallButton("清空标注", clearAnnot) : null,
             ),
             annotPreview
                 ? h("div", { style: { marginTop: 8 } },
                     h("img", { src: annotPreview.dataUrl, alt: "标注结果", style: { width: "100%", maxHeight: 220, objectFit: "contain", borderRadius: 8, display: "block", background: "#000" } }),
-                    h("button", { type: "button", style: { ...primaryStyle, marginTop: 6 }, onClick: exportAnnotated, disabled: busy }, "回传标注图到画布"),
+                    h("button", {"data-action":"export-annotated","data-clickable":"1", type: "button", style: { ...primaryStyle, marginTop: 6 }, onClick: exportAnnotated, disabled: busy }, "回传标注图到画布"),
                 )
                 : null,
         ),
@@ -1188,16 +1188,16 @@ function ImageSplitMergeContent({ ctx, React }) {
                             onMouseMove: previewMouseMove,
                             onMouseUp: previewMouseUp,
                         }),
-                        h("button", { type: "button", style: { ...buttonStyle, marginTop: 6 }, onClick: () => { setCustomBoxes([]); drawOverlay(); } }, "清空图框"),
+                        h("button", {"data-action":"clear-boxes","data-clickable":"1", type: "button", style: { ...buttonStyle, marginTop: 6 }, onClick: () => { setCustomBoxes([]); drawOverlay(); } }, "清空图框"),
                     )
                     : h("div", { style: { fontSize: 11, color: muted } }, "请先导入或连接图片"),
             ),
-        h("button", { type: "button", style: primaryStyle, onClick: doSplit, disabled: busy }, busy ? "处理中…" : "执行拆分"),
+        h("button", {"data-action":"do-split","data-clickable":"1", type: "button", style: primaryStyle, onClick: doSplit, disabled: busy }, busy ? "处理中…" : "执行拆分"),
         splitPreviews.length
             ? h("div", null,
                 h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
                     h("div", { style: labelStyle }, `拆分结果（${splitPreviews.length} 张）`),
-                    h("button", { type: "button", style: buttonStyle, onClick: () => setSplitPreviews([]) }, "清空"),
+                    h("button", {"data-action":"clear","data-clickable":"1", type: "button", style: buttonStyle, onClick: () => setSplitPreviews([]) }, "清空"),
                 ),
                 h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))", gap: 6 } },
                     splitPreviews.map((p) => h("img", { key: p.key, src: p.dataUrl, alt: p.fileName, style: { width: "100%", borderRadius: 6, display: "block", background: "#000" } })),
@@ -1269,7 +1269,7 @@ function ImageSplitMergeContent({ ctx, React }) {
                 return h("div", { style: { border: `1px solid ${stroke}`, borderRadius: 8, padding: 8, background: ctx.theme.toolbar.panel || "transparent" } },
                     h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 } },
                         h("div", { style: { fontSize: 11, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, `第 ${mergeItems.findIndex((it) => it.key === focusItemKey) + 1} 张 · ${focusItem.name}`),
-                        h("button", { type: "button", style: { ...buttonStyle, padding: "2px 8px", fontSize: 11 }, onClick: () => setFocusItemKey(null) }, "收起"),
+                        h("button", {"data-action":"collapse","data-clickable":"1", type: "button", style: { ...buttonStyle, padding: "2px 8px", fontSize: 11 }, onClick: () => setFocusItemKey(null) }, "收起"),
                     ),
                     h("img", { src: focusItem.resolvedSrc || focusItem.src, alt: focusItem.name, style: { width: "100%", maxHeight: 200, objectFit: "contain", borderRadius: 6, display: "block", background: "#000" } }),
                     h("div", { style: { ...labelStyle, marginTop: 8 } }, "批注（可多行，合并时自动换行）"),
@@ -1277,7 +1277,7 @@ function ImageSplitMergeContent({ ctx, React }) {
                 );
             })()
             : null,
-        h("button", { type: "button", style: primaryStyle, onClick: doMerge, disabled: busy }, busy ? "处理中…" : "执行合并"),
+        h("button", {"data-action":"do-merge","data-clickable":"1", type: "button", style: primaryStyle, onClick: doMerge, disabled: busy }, busy ? "处理中…" : "执行合并"),
         mergePreview
             ? h("div", null,
                 h("img", { src: mergePreview.dataUrl, alt: mergePreview.fileName, style: { width: "100%", borderRadius: 8, display: "block", background: "#000" } }),
